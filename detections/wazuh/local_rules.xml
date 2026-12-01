@@ -1,0 +1,46 @@
+<!--
+  soc-blue-team-labs - custom Wazuh rules (lab only, synthetic data)
+
+  Install on the manager:
+    /var/ossec/etc/rules/local_rules.xml
+    sudo systemctl restart wazuh-manager
+
+  Custom rule IDs stay in the 100000-120000 range.
+  Block 1001xx = case 001. Validated on Wazuh 4.14.11 on 2026-11-30.
+-->
+<group name="local,lab,sysmon,">
+
+  <!--
+    100100 - Sysmon Event ID 1: net.exe / net1.exe adding a member to the
+    local Administrators group. Matches English and pt-BR group names.
+    net.exe spawns net1.exe, so expect two alerts per command (firedtimes 2).
+    Case 001: fired at 2026-11-30 23:54:40 (local), logonId 0x26e52e.
+  -->
+  <rule id="100100" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\net1?\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)localgroup\s+"?(administrators|administradores)"?\s+\S+\s+/add</field>
+    <description>LAB: account added to local Administrators via net.exe</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100101 - Sysmon Event ID 1: local account creation via net.exe.
+    Process-based: it fires on the attempt, even if the account is never
+    created (case 001: the first attempt was cancelled at the password
+    prompt and still fired; only one Security 4720 followed).
+    Note: the command line may contain the password in clear text.
+  -->
+  <rule id="100101" level="7">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\net1?\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\buser\s+\S+\s+.*/add</field>
+    <description>LAB: local account created via net.exe</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+  </rule>
+
+</group>
