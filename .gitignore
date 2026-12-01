@@ -1,0 +1,25 @@
+# Raw exports are sanitized before they enter the repo
+*-alerts.json
+raw/
+*.evtx
+*.pcap
+*.pcapng
+
+# Secrets and local environment
+.env
+*.pfx
+*.pem
+*.key
+*secret*
+
+# Hyper-V and installation media
+*.vhdx
+*.vhd
+*.avhdx
+*.iso
+
+# Editors and operating system
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
