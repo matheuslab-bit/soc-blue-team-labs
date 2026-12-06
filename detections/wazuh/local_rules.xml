@@ -7,6 +7,7 @@
 
   Custom rule IDs stay in the 100000-120000 range.
   Block 1001xx = case 001. Validated on Wazuh 4.14.11 on 2026-11-30.
+  Block 1002xx = case 002. Executed on Wazuh 4.14.11 on 2026-12-05.
 -->
 <group name="local,lab,sysmon,">
 
@@ -40,6 +41,52 @@
     <description>LAB: local account created via net.exe</description>
     <mitre>
       <id>T1136.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- Case 002 - encoded PowerShell -->
+<group name="local,lab,sysmon,">
+
+  <!--
+    100200 - Sysmon Event ID 1: PowerShell started with -EncodedCommand
+    (or any accepted abbreviation: -e, -ec, -enc ...) followed by Base64.
+    Case 002: did NOT fire. The default rule 92057 (level 12, PowerShell
+    spawning PowerShell with a base64 command) took the same event.
+    Still to validate with a non-PowerShell parent (e.g. cmd.exe), where
+    92057 does not apply.
+  -->
+  <rule id="100200" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(e|ec|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)\s+[A-Za-z0-9+/=]{16,}</field>
+    <description>LAB: PowerShell started with an encoded (Base64) command</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<group name="local,lab,powershell,">
+
+  <!--
+    100201 - PowerShell Operational 4104 (Script Block Logging): script
+    block that decodes Base64 or runs Invoke-Expression.
+    Case 002: fired twice at 2026-12-05 23:22:05 (parent + child process).
+    Requires Script Block Logging and the
+    Microsoft-Windows-PowerShell/Operational channel in the agent ossec.conf.
+  -->
+  <rule id="100201" level="8">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4104$</field>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)(frombase64string|invoke-expression|\biex\b)</field>
+    <description>LAB: PowerShell script block decodes Base64 or uses Invoke-Expression</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027</id>
     </mitre>
   </rule>
 

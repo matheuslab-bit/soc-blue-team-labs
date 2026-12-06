@@ -31,6 +31,32 @@ data.win.eventdata.image:*whoami.exe or data.win.eventdata.image:*net.exe or dat
 data.win.eventdata.parentImage:*net.exe
 ```
 
+## PowerShell (caso 002)
+
+```text
+# Regras próprias do caso 002
+rule.id:(100200 or 100201)
+
+# Regra padrão para PowerShell que abre PowerShell com Base64
+rule.id:92057
+
+# Todos os script blocks que viraram alerta (4104)
+data.win.system.eventID:4104
+
+# Toda execução de PowerShell num intervalo
+data.win.eventdata.image:*powershell.exe
+
+# Arquivos criados em pastas usadas por malware (conferir targetFilename antes de escalar)
+rule.id:92213
+```
+
+No endpoint, os 4104 que **não** viraram alerta (por exemplo, o bloco já decodificado):
+
+```powershell
+Get-WinEvent -LogName "Microsoft-Windows-PowerShell/Operational" -FilterXPath "*[System[EventID=4104]]" -MaxEvents 30 |
+  Where-Object { $_.Message -like "*<texto>*" } | Select-Object TimeCreated, Id, Message | Format-List
+```
+
 ## Linux / SSH
 
 ```text
@@ -54,3 +80,5 @@ rule.id:5715
 | Elevado? | `data.win.eventdata.integrityLevel` |
 | Qual conta foi afetada? | `data.win.eventdata.memberSid`, `data.win.eventdata.targetSid` |
 | Origem de rede (Linux)? | `data.srcip` |
+| O que o PowerShell executou? | `data.win.eventdata.scriptBlockText` (4104) |
+| Que arquivo foi criado? | `data.win.eventdata.targetFilename` (Sysmon EID 11) |

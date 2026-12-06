@@ -13,7 +13,7 @@ A miniature SOC built from scratch on Hyper-V: Windows (Security log + Sysmon) a
 
 The case write-ups are in Brazilian Portuguese; rules and queries are commented in English.
 
-**Start here:** [Case 001 — Privileged local account created outside a change window](cases/001-privileged-local-account/README.md).
+**Start here:** [Case 001 — Privileged local account created outside a change window](cases/001-privileged-local-account/README.md) and [Case 002 — Encoded (Base64) PowerShell](cases/002-encoded-powershell/README.md).
 
 ## Lab
 
@@ -41,7 +41,7 @@ Versions, sizing, isolation and log collection: [docs/architecture.md](docs/arch
 | # | Case | ATT&CK | Sources | Status |
 | --- | --- | --- | --- | --- |
 | 001 | [Privileged local account outside a change + SSH attempts with a non-existent user](cases/001-privileged-local-account/README.md) | T1087.001, T1136.001, T1098, T1110 | Sysmon EID 1, Security 4720/4732/4733/4726, auth.log | **Executed 2026-11-30** |
-| 002 | Encoded (Base64) PowerShell command | T1059.001, T1027 | Sysmon EID 1, PowerShell 4104 | Planned |
+| 002 | [Encoded (Base64) PowerShell with hidden window and IEX](cases/002-encoded-powershell/README.md) | T1059.001, T1027, T1564.003 | Sysmon EID 1/11, PowerShell 4104 | **Executed 2026-12-05** |
 | 003 | Persistence via scheduled task and Run key | T1053.005, T1547.001 | Sysmon EID 1/13, Security 4698 | Planned |
 | 004 | Linux: sudo-enabled user and cron persistence, with FIM | T1136.001, T1548.003, T1053.003 | syscheck (FIM), auth.log | Planned |
 | 005 | Defense evasion: security log cleared and audit policy changed | T1070.001, T1562.002 | Security 1102/4719 | Planned |
@@ -56,6 +56,8 @@ Full plan in the [ROADMAP](ROADMAP.md).
 | --- | --- | --- | --- | --- |
 | [100100](detections/wazuh/local_rules.xml) | 10 | `net.exe`/`net1.exe` adding an account to local Administrators (English and pt-BR group names) | T1098 | 2026-11-30, case 001 |
 | [100101](detections/wazuh/local_rules.xml) | 7 | `net.exe`/`net1.exe` creating a local account | T1136.001 | 2026-11-30, case 001 |
+| [100200](detections/wazuh/local_rules.xml) | 10 | PowerShell started with `-EncodedCommand` (and abbreviations) + Base64 | T1059.001, T1027 | **Did not fire** in case 002 (default rule 92057 took the event); to validate with a non-PowerShell parent |
+| [100201](detections/wazuh/local_rules.xml) | 8 | Script block (4104) with `FromBase64String` or `Invoke-Expression`/`IEX` | T1059.001, T1027 | 2026-12-05, case 002 |
 
 Catalog, design notes and tuning results: [detections/README.md](detections/README.md).
 

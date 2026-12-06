@@ -11,7 +11,7 @@ Um SOC em miniatura, montado do zero no Hyper-V: telemetria de Windows (Security
 - **Queries de caça** prontas para copiar no Wazuh (Threat Hunting).
 - **Só o que foi executado conta:** cada caso traz a data, os IDs de evento e de regra que realmente apareceram e o que ficou sem confirmar.
 
-**Por onde começar:** [Caso 001 — Conta local privilegiada criada fora de mudança](cases/001-privileged-local-account/README.md).
+**Por onde começar:** [Caso 001 — Conta local privilegiada criada fora de mudança](cases/001-privileged-local-account/README.md) e [Caso 002 — PowerShell codificado em Base64](cases/002-encoded-powershell/README.md).
 
 ## O ambiente
 
@@ -39,7 +39,7 @@ Detalhes de versões, recursos, isolamento e coleta em [docs/architecture.md](do
 | # | Caso | ATT&CK | Fontes | Situação |
 | --- | --- | --- | --- | --- |
 | 001 | [Conta local privilegiada criada fora de mudança + SSH com usuário inexistente](cases/001-privileged-local-account/README.md) | T1087.001, T1136.001, T1098, T1110 | Sysmon EID 1, Security 4720/4732/4733/4726, auth.log | **Executado em 30/11/2026** |
-| 002 | PowerShell com comando codificado (Base64) | T1059.001, T1027 | Sysmon EID 1, PowerShell 4104 | Planejado |
+| 002 | [PowerShell com comando codificado (Base64), janela oculta e IEX](cases/002-encoded-powershell/README.md) | T1059.001, T1027, T1564.003 | Sysmon EID 1/11, PowerShell 4104 | **Executado em 05/12/2026** |
 | 003 | Persistência por tarefa agendada e chave Run | T1053.005, T1547.001 | Sysmon EID 1/13, Security 4698 | Planejado |
 | 004 | Linux: usuário com sudo e persistência por cron, com FIM | T1136.001, T1548.003, T1053.003 | syscheck (FIM), auth.log | Planejado |
 | 005 | Evasão: log de segurança apagado e auditoria alterada | T1070.001, T1562.002 | Security 1102/4719 | Planejado |
@@ -54,6 +54,8 @@ O plano detalhado está no [ROADMAP](ROADMAP.md).
 | --- | --- | --- | --- | --- |
 | [100100](detections/wazuh/local_rules.xml) | 10 | `net.exe`/`net1.exe` adicionando conta ao grupo Administradores (inglês e pt-BR) | T1098 | 30/11/2026, caso 001 |
 | [100101](detections/wazuh/local_rules.xml) | 7 | `net.exe`/`net1.exe` criando conta local | T1136.001 | 30/11/2026, caso 001 |
+| [100200](detections/wazuh/local_rules.xml) | 10 | PowerShell iniciado com `-EncodedCommand` (e abreviações) + Base64 | T1059.001, T1027 | **Não disparou** no caso 002 (regra padrão 92057 ficou com o evento); a validar com pai não-PowerShell |
+| [100201](detections/wazuh/local_rules.xml) | 8 | Script block (4104) com `FromBase64String` ou `Invoke-Expression`/`IEX` | T1059.001, T1027 | 05/12/2026, caso 002 |
 
 Catálogo, decisões de projeto e resultados de tuning em [detections/README.md](detections/README.md).
 

@@ -9,7 +9,7 @@ Tudo roda no mesmo laboratório Hyper-V, sem internet: Wazuh, WIN-LAB01 com Sysm
 | Dia | Caso | Por que importa num SOC | Entregáveis |
 | --- | --- | --- | --- |
 | 30/11 | **001 — Conta local privilegiada + SSH** | Persistência e força bruta são os alertas mais comuns de N1/N2 | Relatório, regras 100100/100101 — **executado** |
-| 01/12 | **002 — PowerShell codificado (Base64)** | É a forma mais usada para esconder comandos em ataques reais (loaders, macros, ransomware) | Script Block Logging (4104), regras 1002xx, Base64 decodificado na triagem |
+| 05/12 | **002 — PowerShell codificado (Base64)** | É a forma mais usada para esconder comandos em ataques reais (loaders, macros, ransomware) | Script Block Logging (4104), regras 100200/100201, Base64 decodificado na triagem — **executado** |
 | 02/12 | **003 — Persistência: tarefa agendada e chave Run** | Depois do acesso inicial, o invasor quer sobreviver a um reboot | Sysmon EID 1/13, Security 4698, regras 1003xx, checklist de caça a persistência |
 | 03/12 | **004 — Linux: sudo, cron e integridade de arquivos (FIM)** | Mostra Linux além do SSH e o uso do FIM do Wazuh com diff do arquivo | syscheck em tempo real em `/etc/sudoers.d`, `/etc/passwd`, `/etc/cron.d`; regras 1004xx |
 | 04/12 | **005 — Evasão: log apagado e auditoria alterada** | Apagar o log é sinal de alta confiança; um SOC precisa ver isso na hora | Security 1102 e 4719, regra de nível alto, discussão de por que o SIEM ainda tem o evento |
