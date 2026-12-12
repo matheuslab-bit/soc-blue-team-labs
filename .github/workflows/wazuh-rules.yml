@@ -1,0 +1,33 @@
+name: Wazuh rules
+
+on:
+  push:
+    branches:
+      - "main"
+    paths:
+      - "detections/**"
+      - ".github/workflows/wazuh-rules.yml"
+  pull_request:
+    paths:
+      - "detections/**"
+      - ".github/workflows/wazuh-rules.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wazuh-rules-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate custom rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+
+      - name: Check rules (XML, IDs, levels, MITRE, PCRE2, catalog)
+        run: python3 detections/validate_rules.py

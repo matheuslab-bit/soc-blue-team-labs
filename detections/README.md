@@ -2,6 +2,8 @@
 
 Regras próprias do Wazuh, em [wazuh/local_rules.xml](wazuh/local_rules.xml). Os IDs seguem blocos por caso (1001xx = caso 001, 1002xx = caso 002...).
 
+A cada mudança, o GitHub Actions confere as regras com o [validate_rules.py](validate_rules.py): XML válido, IDs únicos na faixa 100000-120000, nível de 0 a 16, descrição, IDs do MITRE ATT&CK, regex PCRE2 que compila e regra presente no catálogo abaixo.
+
 ## Catálogo
 
 | Regra | Nível | Fonte | Lógica | ATT&CK | Validada | Falsos positivos esperados |

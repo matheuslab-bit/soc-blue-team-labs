@@ -4,6 +4,8 @@ A miniature SOC built from scratch on Hyper-V: Windows (Security log + Sysmon) a
 
 [Português](README.md) | [English](README.en.md)
 
+[![Wazuh rules](https://github.com/matheuslab-bit/soc-blue-team-labs/actions/workflows/wazuh-rules.yml/badge.svg)](https://github.com/matheuslab-bit/soc-blue-team-labs/actions/workflows/wazuh-rules.yml)
+
 ## In 30 seconds
 
 - **End-to-end investigations:** simulated activity in the lab → SIEM alert → triage with timeline, hypotheses and correlation → decision → remediation → rule tuning.

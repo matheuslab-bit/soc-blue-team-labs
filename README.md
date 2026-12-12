@@ -4,6 +4,8 @@ Um SOC em miniatura, montado do zero no Hyper-V: telemetria de Windows (Security
 
 [Português](README.md) | [English](README.en.md)
 
+[![Wazuh rules](https://github.com/matheuslab-bit/soc-blue-team-labs/actions/workflows/wazuh-rules.yml/badge.svg)](https://github.com/matheuslab-bit/soc-blue-team-labs/actions/workflows/wazuh-rules.yml)
+
 ## Em 30 segundos
 
 - **Casos investigados de ponta a ponta:** atividade simulada no lab → alerta no SIEM → triagem com linha do tempo, hipóteses e correlação → decisão → remediação → tuning da regra.
@@ -75,7 +77,7 @@ Modelo usado nos relatórios: [templates/incident-report.md](templates/incident-
 ```
 .
 ├── cases/          # um diretório por caso, com relatório e evidência sanitizada
-├── detections/     # regras próprias (Wazuh) e catálogo
+├── detections/     # regras próprias (Wazuh), catálogo e checagem automática
 ├── hunting/        # queries de caça usadas nos casos
 ├── docs/           # arquitetura e montagem do lab
 ├── templates/      # modelo de relatório de incidente
