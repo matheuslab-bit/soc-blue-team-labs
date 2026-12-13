@@ -1,6 +1,6 @@
 # SOC Blue Team Labs
 
-Um SOC em miniatura, montado do zero no Hyper-V: telemetria de Windows (Security log + Sysmon) e Linux chegando num SIEM Wazuh, regras de detecção próprias, caça com queries e cada caso fechado com um relatório de incidente.
+Um SOC em miniatura, montado do zero no Hyper-V e em migração para KVM/libvirt no Fedora: telemetria de Windows (Security log + Sysmon) e Linux chegando num SIEM Wazuh, regras de detecção próprias, caça com queries e cada caso fechado com um relatório de incidente.
 
 [Português](README.md) | [English](README.en.md)
 
@@ -35,6 +35,8 @@ flowchart LR
 ```
 
 Detalhes de versões, recursos, isolamento e coleta em [docs/architecture.md](docs/architecture.md).
+
+> **Migração em andamento (v2):** o laboratório está sendo recriado com a mesma topologia em **Fedora 45 + KVM/libvirt**, com rede isolada definida em código ([lab/kvm/lab-soc.xml](lab/kvm/lab-soc.xml)). Roteiro e registro em [docs/migracao-kvm.md](docs/migracao-kvm.md). Os casos 001 e 002 foram executados na v1 (Hyper-V).
 
 ## Casos
 

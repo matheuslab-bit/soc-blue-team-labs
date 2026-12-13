@@ -23,3 +23,7 @@ raw/
 .idea/
 Thumbs.db
 .DS_Store
+
+# KVM/libvirt disks
+*.qcow2
+*.raw

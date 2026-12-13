@@ -1,6 +1,13 @@
 # Arquitetura do laboratório
 
-Estado registrado em 29–30/11/2026.
+## Histórico do ambiente
+
+| Versão | Período | Host | Situação |
+| --- | --- | --- | --- |
+| v1 | nov–dez/2026 | Windows 11 Pro + Hyper-V | Casos 001 e 002 executados neste ambiente |
+| v2 | a partir de dez/2026 | Fedora 45 + KVM/libvirt | **Em migração, ainda não validada.** Roteiro em [migracao-kvm.md](migracao-kvm.md) |
+
+A topologia (rede 10.10.10.0/24 isolada, três VMs, mesmos IPs e dimensionamento) é a mesma nas duas versões. As seções abaixo descrevem a **v1**, estado registrado em 29–30/11/2026.
 
 ## Componentes
 

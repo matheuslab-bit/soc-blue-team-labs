@@ -2,7 +2,19 @@
 
 Cada caso segue o mesmo ciclo: **simular → detectar → investigar → responder → ajustar a regra → relatar**. Um caso só muda para "Executado" com data e evidência.
 
-Tudo roda no mesmo laboratório Hyper-V, sem internet: Wazuh, WIN-LAB01 com Sysmon e LNX-LAB01. Antes de cada caso, voltar ao checkpoint `01-baseline` (ou criar um novo checkpoint).
+Tudo roda no mesmo laboratório isolado, sem internet: Wazuh, WIN-LAB01 com Sysmon e LNX-LAB01. Antes de cada caso, voltar ao checkpoint `01-baseline` (ou criar um novo checkpoint).
+
+## Migração do laboratório (dezembro de 2026)
+
+O host mudou de Windows 11 + Hyper-V para Fedora 45 + KVM/libvirt. Antes de seguir com os casos, o ambiente é recriado com a mesma topologia (v2):
+
+| Etapa | Entregáveis |
+| --- | --- |
+| Rede isolada `lab-soc` em código | [lab/kvm/lab-soc.xml](lab/kvm/lab-soc.xml) |
+| WAZUH-SRV, LNX-LAB01 e WIN-LAB01 recriados | Agentes ativos no painel, snapshot `01-baseline` |
+| Validação | Detecção do caso 001 repetida na v2 com evidência |
+
+Roteiro completo em [docs/migracao-kvm.md](docs/migracao-kvm.md). Os casos 003 a 007 são retomados depois da validação, com novas datas.
 
 ## Semana 1 (dezembro de 2026)
 
