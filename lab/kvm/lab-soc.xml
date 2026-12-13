@@ -1,0 +1,11 @@
+<!--
+  Rede isolada do laboratório (v2, KVM/libvirt).
+  Equivale ao switch interno LAB-SOC da v1 (Hyper-V):
+  sem <forward> = sem NAT e sem rota para a internet.
+  O host fica com 10.10.10.1 na bridge virbr-labsoc; as VMs usam IP fixo.
+-->
+<network>
+  <name>lab-soc</name>
+  <bridge name="virbr-labsoc" stp="on" delay="0"/>
+  <ip address="10.10.10.1" netmask="255.255.255.0"/>
+</network>
