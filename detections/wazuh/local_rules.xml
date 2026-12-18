@@ -54,8 +54,8 @@
     (or any accepted abbreviation: -e, -ec, -enc ...) followed by Base64.
     Case 002: did NOT fire. The default rule 92057 (level 12, PowerShell
     spawning PowerShell with a base64 command) took the same event.
-    Still to validate with a non-PowerShell parent (e.g. cmd.exe), where
-    92057 does not apply.
+    Validated 2026-12-17 21:33:28 (lab v2): fired with cmd.exe as the
+    parent, where 92057 does not apply.
   -->
   <rule id="100200" level="10">
     <if_group>sysmon_event1</if_group>

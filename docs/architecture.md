@@ -5,9 +5,16 @@
 | Versão | Período | Host | Situação |
 | --- | --- | --- | --- |
 | v1 | nov–dez/2026 | Windows 11 Pro + Hyper-V | Casos 001 e 002 executados neste ambiente |
-| v2 | a partir de dez/2026 | Fedora 45 + KVM/libvirt | **Em migração, ainda não validada.** Roteiro em [migracao-kvm.md](migracao-kvm.md) |
+| v2 | a partir de 17/12/2026 | Fedora 45 + KVM/libvirt | **Ambiente atual, validado em 17/12/2026.** Registro em [migracao-kvm.md](migracao-kvm.md) |
 
 A topologia (rede 10.10.10.0/24 isolada, três VMs, mesmos IPs e dimensionamento) é a mesma nas duas versões. As seções abaixo descrevem a **v1**, estado registrado em 29–30/11/2026.
+
+O que muda na v2:
+
+- Host Fedora 45 com KVM/libvirt e rede isolada `lab-soc` do libvirt (10.10.10.0/24, host em 10.10.10.1).
+- WIN-LAB01 com UEFI, Secure Boot e TPM, renomeado para `WIN-LAB01` (agente 002).
+- OpenSSH Server no WIN-LAB01 para administrar a VM pelo terminal do host; o firewall só aceita a porta 22 vinda da rede do laboratório.
+- Snapshot `01-baseline` do libvirt nas três VMs, criado em 17/12/2026.
 
 ## Componentes
 
@@ -48,7 +55,7 @@ As três VMs usam o fuso America/Sao_Paulo. Os relatórios mostram o horário lo
 
 ## Observações de inventário
 
-- O Windows da VM WIN-LAB01 responde `hostname` = `DESKTOP-2VV0BL3` (nunca foi renomeado), enquanto o agente aparece no Wazuh como `win-lab01`. Em SOC, essa divergência entre nome do ativo no inventário e nome real é comum e precisa ser conhecida pelo analista: os eventos do Windows trazem `DESKTOP-2VV0BL3\labadmin`.
+- Na v1, o Windows respondia `hostname` = `DESKTOP-2VV0BL3`, enquanto o agente aparecia como `win-lab01`; os eventos dos casos 001 e 002 trazem `DESKTOP-2VV0BL3\labadmin`. Em SOC, essa divergência entre nome do ativo no inventário e nome real é comum e precisa ser conhecida pelo analista. Na v2 a VM foi renomeada para `WIN-LAB01`, e o nome real e o do agente agora batem.
 
 ## Limitações conhecidas
 

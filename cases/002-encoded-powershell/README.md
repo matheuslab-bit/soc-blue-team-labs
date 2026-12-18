@@ -162,7 +162,7 @@ O bloco das 23:20:39 é o conteúdo do `-EncodedCommand`, gravado em texto claro
 
 | Sinal | Classificação | Tratamento |
 | --- | --- | --- |
-| **100200 não disparou** para o `-EncodedCommand` | Sobreposição com regra padrão | A regra padrão **92057** (nível 12) ficou com o evento. A hipótese mais provável é a ordem de avaliação do Wazuh: as regras padrão da cadeia Sysmon são avaliadas antes das locais, e só a primeira regra que casa entre as irmãs gera o alerta. **A validar:** rodar o mesmo comando a partir do `cmd.exe` (pai diferente de PowerShell) para ver se a 100200 dispara quando a 92057 não se aplica. Se confirmado, a 100200 cobre o que a 92057 não cobre (PowerShell codificado lançado por Office, `wscript`, `cmd` etc.) |
+| **100200 não disparou** para o `-EncodedCommand` | Sobreposição com regra padrão | A regra padrão **92057** (nível 12) ficou com o evento. A hipótese mais provável é a ordem de avaliação do Wazuh: as regras padrão da cadeia Sysmon são avaliadas antes das locais, e só a primeira regra que casa entre as irmãs gera o alerta. **Validado em 17/12/2026 (ambiente v2):** com o mesmo comando lançado pelo `cmd.exe`, a 100200 disparou às 21:33:28 (nível 10). Assim, a 100200 cobre o que a 92057 não cobre (PowerShell codificado lançado por Office, `wscript`, `cmd` etc.) |
 | 4104 decodificados sem alerta (23:20:39 e 23:22:04) | Lacuna de detecção | O conteúdo real do ataque estava no SIEM, mas sem alerta. Próxima regra candidata: alertar 4104 cujo script block venha de um processo com `-EncodedCommand`, ou com palavras-chave de alto risco (`DownloadString`, `Net.WebClient`, `Invoke-WebRequest`, `Add-MpPreference`) |
 | 92213 nível 15 para `__PSScriptPolicyTest_*.ps1` em `%TEMP%` | **Falso positivo** recorrente | Proposta: regra filha da 92213 com `level="0"` quando `targetFilename` casar com `\\__PSScriptPolicyTest_[a-z0-9]+\.[a-z0-9]+\.(ps1|psm1)$`. Nível 15 por arquivo de teste do próprio PowerShell gasta a atenção do analista |
 | 92205 / 92021 / 92213 entre 23:07 e 23:15 | Ruído da preparação (agente reiniciado, configuração) | Separado pela janela do caso |
@@ -183,7 +183,7 @@ As propostas acima **não foram aplicadas** neste caso. Detalhes das regras em [
 
 - Laboratório com um endpoint Windows, sem domínio, sem EDR e sem sensor de rede.
 - O `parentImage` do alerta 92057 não foi registrado no print; a origem PowerShell vem da descrição da regra.
-- A causa exata de a 100200 não ter disparado não foi confirmada (ver §8).
+- Com PowerShell como pai, a 92057 fica com o evento; com outro pai, a 100200 dispara (confirmado em 17/12/2026, ver §8).
 - O 4104 da linha `$cmd` na primeira janela (antes do A2) não apareceu na consulta (limite de 30 eventos ou janela fechada); não afeta a conclusão.
 - O comando é benigno: sem download, sem rede, sem persistência.
 - Problema de infraestrutura ao religar o lab: a API do Wazuh (`wazuh-apid`) não subiu com `systemctl restart wazuh-manager` e foi iniciada manualmente com `/var/ossec/bin/wazuh-apid`.

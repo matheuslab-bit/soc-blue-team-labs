@@ -132,9 +132,9 @@ Observação a validar: VMs com firmware UEFI (WIN-LAB01) podem não aceitar sna
 
 Repetir a parte de detecção do [caso 001](../cases/001-privileged-local-account/README.md) para confirmar que o ambiente novo se comporta como o antigo:
 
-- [ ] Criação de conta local e inclusão no grupo Administradores disparam as regras 100100/100101
-- [ ] Tentativa de SSH com usuário inexistente em LNX-LAB01 gera alerta
-- [ ] Workflow `wazuh-rules` continua verde
+- [x] Criação de conta local e inclusão no grupo Administradores disparam as regras 100100/100101
+- [x] Tentativa de SSH com usuário inexistente em LNX-LAB01 gera alerta
+- [x] Workflow `wazuh-rules` continua verde
 
 Com a validação feita, atualizar [architecture.md](architecture.md) (v2 como ambiente atual, com data) e seguir o [ROADMAP](../ROADMAP.md) a partir do caso 003.
 
@@ -142,4 +142,8 @@ Com a validação feita, atualizar [architecture.md](architecture.md) (v2 como a
 
 | Data | Etapa | Evidência | Observações |
 | --- | --- | --- | --- |
-| | | | |
+| 17/12/2026 | Isolamento das VMs | `virsh domiflist` nas três VMs mostra só a rede `lab-soc` | Placas NAT da instalação removidas; `ping 1.1.1.1` falha nas três |
+| 17/12/2026 | Agentes | Painel: Active (2), Disconnected (0) | lnx-lab01 (001) e win-lab01 (002), Wazuh 4.14.11 |
+| 17/12/2026 21:24 | Snapshot `01-baseline` | `virsh snapshot-list` nas três VMs | Snapshot interno do libvirt |
+| 17/12/2026 21:26–21:27 | Validação do caso 001 | 100101 ×2 e 60109 ×2 (21:26:51), 100100 ×2 (21:27:01), 60154 (21:27:14), 5710/5712 no lnx-lab01 (21:27:07) | Mesmas regras do caso original de 30/11 |
+| 17/12/2026 21:33 | Revalidação da 100200 (caso 002) | 100200 nível 10 às 21:33:28 | Comando lançado pelo `cmd.exe`, onde a 92057 não se aplica |
