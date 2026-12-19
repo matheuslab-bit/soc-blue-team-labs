@@ -1,6 +1,6 @@
 # SOC Blue Team Labs
 
-Um SOC em miniatura, montado do zero no Hyper-V e migrado para KVM/libvirt no Fedora: telemetria de Windows (Security log + Sysmon) e Linux chegando num SIEM Wazuh, regras de detecção próprias, caça com queries e cada caso fechado com um relatório de incidente.
+Um SOC em miniatura, montado do zero no Hyper-V e hoje rodando em KVM/libvirt no Fedora: telemetria de Windows (Security log + Sysmon) e Linux chegando num SIEM Wazuh 5.0, regras de detecção próprias, caça com queries e cada caso fechado com um relatório de incidente.
 
 [Português](README.md) | [English](README.en.md)
 
@@ -21,11 +21,11 @@ Três VMs numa rede interna isolada, **sem rota para a internet** durante os tes
 
 ```mermaid
 flowchart LR
-    host["Host Windows 11 Pro<br/>Hyper-V · 10.10.10.1<br/>(acesso ao painel)"]
-    sw["Switch interno LAB-SOC<br/>10.10.10.0/24 · sem NAT"]
-    wz["WAZUH-SRV · 10.10.10.10<br/>Wazuh 4.14.11 all-in-one<br/>indexer + manager + dashboard"]
-    win["WIN-LAB01 · 10.10.10.20<br/>Windows 11 Enterprise<br/>Sysmon + agente Wazuh"]
-    lnx["LNX-LAB01 · 10.10.10.30<br/>Ubuntu Server 24.04<br/>OpenSSH + agente Wazuh"]
+    host["Host Fedora 45<br/>KVM/libvirt · 10.10.10.1<br/>(acesso ao painel)"]
+    sw["Rede isolada lab-soc (libvirt)<br/>10.10.10.0/24 · sem NAT"]
+    wz["WAZUH5-SRV · 10.10.10.10<br/>Wazuh 5.0 all-in-one"]
+    win["WIN-LAB01 · 10.10.10.20<br/>Windows 11 Enterprise<br/>Sysmon + agente Wazuh 5.0.0"]
+    lnx["LNX-LAB01 · 10.10.10.30<br/>Ubuntu Server 24.04<br/>OpenSSH + agente Wazuh 5.0.0"]
     host --- sw
     sw --- wz
     sw --- win
@@ -36,7 +36,11 @@ flowchart LR
 
 Detalhes de versões, recursos, isolamento e coleta em [docs/architecture.md](docs/architecture.md).
 
-> **Migração concluída (v2, validada em 17/12/2026):** o laboratório foi recriado com a mesma topologia em **Fedora 45 + KVM/libvirt**, com rede isolada definida em código ([lab/kvm/lab-soc.xml](lab/kvm/lab-soc.xml)). Roteiro e registro em [docs/migracao-kvm.md](docs/migracao-kvm.md). Os casos 001 e 002 foram executados na v1 (Hyper-V).
+> **Histórico do ambiente:**
+> - **17/12/2026 — Hyper-V → KVM/libvirt (v2):** o laboratório foi recriado com a mesma topologia em **Fedora 45 + KVM/libvirt**, com rede isolada definida em código ([lab/kvm/lab-soc.xml](lab/kvm/lab-soc.xml)). Roteiro e registro em [docs/migracao-kvm.md](docs/migracao-kvm.md).
+> - **18/12/2026 — Wazuh 4.14.11 → 5.0:** servidor novo (WAZUH5-SRV) com o mesmo IP, dados levados com o `wazuh-migrate.sh` e agentes atualizados para 5.0.0. Registro e pendências em [docs/migracao-wazuh-5.md](docs/migracao-wazuh-5.md). A placa NAT usada na instalação do WAZUH5-SRV ainda vai ser removida.
+>
+> Os casos 001 e 002 foram executados na v1 (Hyper-V, Wazuh 4.14.11).
 
 ## Casos
 
@@ -61,6 +65,8 @@ O plano detalhado está no [ROADMAP](ROADMAP.md).
 | [100200](detections/wazuh/local_rules.xml) | 10 | PowerShell iniciado com `-EncodedCommand` (e abreviações) + Base64 | T1059.001, T1027 | **Não disparou** no caso 002 (regra padrão 92057 ficou com o evento); a validar com pai não-PowerShell |
 | [100201](detections/wazuh/local_rules.xml) | 8 | Script block (4104) com `FromBase64String` ou `Invoke-Expression`/`IEX` | T1059.001, T1027 | 05/12/2026, caso 002 |
 
+As regras acima estão no formato XML do Wazuh 4.x e foram validadas no 4.14.11. Na migração para o 5.0, a 100100, a 100101 e a 100200 não foram levadas porque o 5.0 tem regras padrão equivalentes; a 100201 ainda vai ser reescrita no formato do 5.0. Detalhes em [docs/migracao-wazuh-5.md](docs/migracao-wazuh-5.md#5-regras-próprias).
+
 Catálogo, decisões de projeto e resultados de tuning em [detections/README.md](detections/README.md).
 
 ## Como eu investigo
@@ -81,7 +87,7 @@ Modelo usado nos relatórios: [templates/incident-report.md](templates/incident-
 ├── cases/          # um diretório por caso, com relatório e evidência sanitizada
 ├── detections/     # regras próprias (Wazuh), catálogo e checagem automática
 ├── hunting/        # queries de caça usadas nos casos
-├── docs/           # arquitetura e montagem do lab
+├── docs/           # arquitetura, montagem e migrações do lab
 ├── templates/      # modelo de relatório de incidente
 └── ROADMAP.md
 ```
