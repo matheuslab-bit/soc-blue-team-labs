@@ -60,9 +60,9 @@ O plano detalhado está no [ROADMAP](ROADMAP.md).
 
 | Regra | Nível | O que detecta | ATT&CK | Validada |
 | --- | --- | --- | --- | --- |
-| [100100](detections/wazuh/local_rules.xml) | 10 | `net.exe`/`net1.exe` adicionando conta ao grupo Administradores (inglês e pt-BR) | T1098 | 30/11/2026, caso 001 |
-| [100101](detections/wazuh/local_rules.xml) | 7 | `net.exe`/`net1.exe` criando conta local | T1136.001 | 30/11/2026, caso 001 |
-| [100200](detections/wazuh/local_rules.xml) | 10 | PowerShell iniciado com `-EncodedCommand` (e abreviações) + Base64 | T1059.001, T1027 | **Não disparou** no caso 002 (regra padrão 92057 ficou com o evento); a validar com pai não-PowerShell |
+| [100100](detections/wazuh/local_rules.xml) | 10 | `net.exe`/`net1.exe` adicionando conta ao grupo Administradores (inglês e pt-BR) | T1098 | 30/11/2026, caso 001; repetida em 17/12/2026 (v2) |
+| [100101](detections/wazuh/local_rules.xml) | 7 | `net.exe`/`net1.exe` criando conta local | T1136.001 | 30/11/2026, caso 001; repetida em 17/12/2026 (v2) |
+| [100200](detections/wazuh/local_rules.xml) | 10 | PowerShell iniciado com `-EncodedCommand` (e abreviações) + Base64 | T1059.001, T1027 | Não disparou no caso 002 (regra padrão 92057 ficou com o evento); disparou em 17/12/2026 (v2) com o `cmd.exe` como pai |
 | [100201](detections/wazuh/local_rules.xml) | 8 | Script block (4104) com `FromBase64String` ou `Invoke-Expression`/`IEX` | T1059.001, T1027 | 05/12/2026, caso 002 |
 
 As regras acima estão no formato XML do Wazuh 4.x e foram validadas no 4.14.11. Na migração para o 5.0, a 100100, a 100101 e a 100200 não foram levadas porque o 5.0 tem regras padrão equivalentes; a 100201 ainda vai ser reescrita no formato do 5.0. Detalhes em [docs/migracao-wazuh-5.md](docs/migracao-wazuh-5.md#5-regras-próprias).

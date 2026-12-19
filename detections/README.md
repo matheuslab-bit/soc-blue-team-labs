@@ -4,13 +4,15 @@ Regras próprias do Wazuh, em [wazuh/local_rules.xml](wazuh/local_rules.xml). Os
 
 A cada mudança, o GitHub Actions confere as regras com o [validate_rules.py](validate_rules.py): XML válido, IDs únicos na faixa 100000-120000, nível de 0 a 16, descrição, IDs do MITRE ATT&CK, regex PCRE2 que compila e regra presente no catálogo abaixo.
 
+> As regras deste diretório estão no formato XML do Wazuh 4.x e foram validadas no 4.14.11. Situação no Wazuh 5.0 (desde 18/12/2026) na seção [Wazuh 5.0](#wazuh-50).
+
 ## Catálogo
 
 | Regra | Nível | Fonte | Lógica | ATT&CK | Validada | Falsos positivos esperados |
 | --- | --- | --- | --- | --- | --- | --- |
 | 100100 | 10 | Sysmon EID 1 | `image` termina em `net.exe`/`net1.exe` **e** `commandLine` contém `localgroup Administrators|Administradores <conta> /add` | T1098 | 30/11/2026 (caso 001) | Provisionamento legítimo feito pela TI, scripts de imagem |
 | 100101 | 7 | Sysmon EID 1 | `image` termina em `net.exe`/`net1.exe` **e** `commandLine` contém `user <conta> ... /add` | T1136.001 | 30/11/2026 (caso 001) | Criação de conta pelo suporte |
-| 100200 | 10 | Sysmon EID 1 | `image` termina em `powershell.exe`/`pwsh.exe` **e** `commandLine` tem `-e`…`-EncodedCommand` seguido de 16+ caracteres Base64 | T1059.001, T1027 | **Não disparou** (caso 002): a 92057 ficou com o evento | Ferramentas de gestão que usam `-EncodedCommand` para evitar problemas de aspas (SCCM, alguns agentes de RMM) |
+| 100200 | 10 | Sysmon EID 1 | `image` termina em `powershell.exe`/`pwsh.exe` **e** `commandLine` tem `-e`…`-EncodedCommand` seguido de 16+ caracteres Base64 | T1059.001, T1027 | Não disparou no caso 002 (a 92057 ficou com o evento); disparou em 17/12/2026 (v2) com o `cmd.exe` como pai | Ferramentas de gestão que usam `-EncodedCommand` para evitar problemas de aspas (SCCM, alguns agentes de RMM) |
 | 100201 | 8 | PowerShell 4104 | `scriptBlockText` contém `FromBase64String`, `Invoke-Expression` ou `IEX` | T1059.001, T1027 | 05/12/2026 (caso 002) | Scripts de instalação e módulos que usam IEX legitimamente |
 
 ## Regras próprias x regras padrão (caso 001)
@@ -41,9 +43,18 @@ A regra padrão pontua mais alto porque confirma a mudança. A regra própria ag
 
 ## Achados de tuning (caso 002)
 
-1. **Regra própria silenciada por regra padrão.** A 100200 passou no `wazuh-analysisd -t`, mas não gerou alerta: a 92057 casou primeiro. Hipótese: ordem de avaliação entre regras irmãs (padrão antes de local). Próximo teste: lançar o mesmo comando a partir do `cmd.exe`. Se a 100200 disparar, ela cobre pais que a 92057 não cobre (Office, `wscript`, `cmd`).
+1. **Regra própria silenciada por regra padrão.** A 100200 passou no `wazuh-analysisd -t`, mas não gerou alerta: a 92057 casou primeiro. Hipótese: ordem de avaliação entre regras irmãs (padrão antes de local). Teste feito em 17/12/2026 (v2): com o mesmo comando lançado pelo `cmd.exe`, a 100200 disparou às 21:33:28 (nível 10). Ela cobre pais que a 92057 não cobre (Office, `wscript`, `cmd`).
 2. **4104 decodificado sem alerta.** Candidata 100202: 4104 com palavras-chave de alto risco (`DownloadString`, `Net.WebClient`, `Invoke-WebRequest`, `Add-MpPreference`, `-bxor`).
 3. **Falso positivo da 92213 (nível 15).** O PowerShell cria `%TEMP%\__PSScriptPolicyTest_<aleatório>.ps1` a cada inicialização. Candidata 100203: filha da 92213 com `level="0"` quando `targetFilename` casar com `\\__PSScriptPolicyTest_[a-z0-9]+\.[a-z0-9]+\.(ps1|psm1)$`. Não aplicada ainda.
+
+## Wazuh 5.0
+
+Na migração de 18/12/2026, o relatório de ruleset do `wazuh-migrate.sh` apontou:
+
+- **100100, 100101 e 100200:** não migradas, porque o 5.0 tem regras padrão equivalentes.
+- **100201:** ficou de fora. No 5.0 o evento 4104 só gera achado de nível baixo. Pendente: reescrever no formato YAML do 5.0.
+
+O `local_rules.xml` e a checagem automática continuam valendo para o formato 4.x. Equivalências e detalhes em [docs/migracao-wazuh-5.md](../docs/migracao-wazuh-5.md#5-regras-próprias).
 
 ## Planejadas
 

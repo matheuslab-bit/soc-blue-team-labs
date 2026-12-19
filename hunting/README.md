@@ -2,6 +2,8 @@
 
 Para usar em **Threat Hunting → Events** (sintaxe DQL do painel do Wazuh). Ajuste o intervalo de tempo antes de rodar.
 
+> Queries escritas e usadas no Wazuh 4.14.11. O lab passou para o Wazuh 5.0 em 18/12/2026 ([registro](../docs/migracao-wazuh-5.md)); os nomes de campos e IDs de regra ainda não foram revalidados no 5.0.
+
 ## Contas e grupos no Windows
 
 ```text

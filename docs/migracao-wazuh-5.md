@@ -14,9 +14,9 @@ Situação: **executada em 18/12/2026.** Feita no ambiente v2 (Fedora 45 + KVM/l
 
 ## Estratégia
 
-- **Servidor novo com o mesmo IP**, em vez de atualizar o WAZUH-SRV no lugar. Os dois nunca ficam ligados ao mesmo tempo.
-- Dados levados com a ferramenta oficial **`wazuh-migrate.sh` 5.0.0** (export no servidor antigo, import no novo).
-- **Rollback por snapshot do libvirt.** O WAZUH-SRV continua existindo, desligado.
+Optei por subir um **servidor novo com o mesmo IP** em vez de atualizar o WAZUH-SRV no lugar. Assim o servidor antigo fica intacto e, como o endereço não muda, os agentes não precisam ser reconfigurados. A regra é nunca deixar os dois ligados ao mesmo tempo.
+
+Os dados foram levados com a ferramenta oficial **`wazuh-migrate.sh` 5.0.0**: export no servidor antigo e import no novo. Se algo desse errado, o caminho de volta era o snapshot do libvirt.
 
 ## Snapshots
 

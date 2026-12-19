@@ -2,12 +2,13 @@
 
 ## Histórico do ambiente
 
-| Versão | Período | Host | Situação |
-| --- | --- | --- | --- |
-| v1 | nov–dez/2026 | Windows 11 Pro + Hyper-V | Casos 001 e 002 executados neste ambiente |
-| v2 | a partir de 17/12/2026 | Fedora 45 + KVM/libvirt | **Ambiente atual, validado em 17/12/2026.** Registro em [migracao-kvm.md](migracao-kvm.md) |
+| Versão | Período | Host | SIEM | Situação |
+| --- | --- | --- | --- | --- |
+| v1 | nov–dez/2026 | Windows 11 Pro + Hyper-V | Wazuh 4.14.11 | Casos 001 e 002 executados neste ambiente |
+| v2 | 17/12/2026 | Fedora 45 + KVM/libvirt | Wazuh 4.14.11 | Validado em 17/12/2026. Registro em [migracao-kvm.md](migracao-kvm.md) |
+| v2 | a partir de 18/12/2026 | Fedora 45 + KVM/libvirt | Wazuh 5.0 | **Ambiente atual.** Registro em [migracao-wazuh-5.md](migracao-wazuh-5.md) |
 
-A topologia (rede 10.10.10.0/24 isolada, três VMs, mesmos IPs e dimensionamento) é a mesma nas duas versões. As seções abaixo descrevem a **v1**, estado registrado em 29–30/11/2026.
+A topologia (rede 10.10.10.0/24 isolada, três VMs, mesmos IPs e dimensionamento) é a mesma nas duas versões; a exceção é o disco do servidor do Wazuh 5.0 (120 GB, contra 60 GB). As seções abaixo descrevem a **v1**, estado registrado em 29–30/11/2026.
 
 O que muda na v2:
 
@@ -16,7 +17,15 @@ O que muda na v2:
 - OpenSSH Server no WIN-LAB01 para administrar a VM pelo terminal do host; o firewall só aceita a porta 22 vinda da rede do laboratório.
 - Snapshot `01-baseline` do libvirt nas três VMs, criado em 17/12/2026.
 
-## Componentes
+O que muda com o Wazuh 5.0 (18/12/2026):
+
+- Servidor novo **WAZUH5-SRV** no lugar do WAZUH-SRV, com o mesmo IP (10.10.10.10): 4 vCPU, 8 GB, disco de 120 GB (LVM, `/` com 118 GB). O WAZUH-SRV fica desligado, como ponto de retorno.
+- Agentes `lnx-lab01` (001) e `win-lab01` (002) atualizados para 5.0.0, com os mesmos IDs.
+- Porta 1517/tcp aberta no servidor para o upgrade dos agentes.
+- O WAZUH5-SRV ainda tem a placa NAT usada na instalação; a remoção e o snapshot `03-baseline-wazuh5` estão pendentes.
+- Regras próprias: só a 100201 precisa ser reescrita no formato do 5.0. Detalhes em [migracao-wazuh-5.md](migracao-wazuh-5.md).
+
+## Componentes (v1)
 
 | Componente | Versão | Recursos | Observações |
 | --- | --- | --- | --- |

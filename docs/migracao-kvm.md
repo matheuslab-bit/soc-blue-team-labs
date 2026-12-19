@@ -1,6 +1,8 @@
 # Migração do laboratório: Hyper-V (v1) → KVM/libvirt no Fedora (v2)
 
-Situação: **planejado, ainda não executado.** Este documento é o roteiro da reconstrução. Cada etapa só é marcada como feita com data e evidência, como nos casos.
+Situação: **executado e validado em 17/12/2026** (ver [Registro](#registro)). Este documento é o roteiro da reconstrução. Cada etapa só é marcada como feita com data e evidência, como nos casos.
+
+> Em 18/12/2026 o SIEM foi migrado do Wazuh 4.14.11 para o 5.0, num servidor novo (WAZUH5-SRV) com o mesmo IP. As versões e o disco do servidor citados abaixo são os da v2 com Wazuh 4.14.11. Registro em [migracao-wazuh-5.md](migracao-wazuh-5.md).
 
 ## Por que migrar
 

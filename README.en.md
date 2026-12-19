@@ -1,6 +1,6 @@
 # SOC Blue Team Labs
 
-A miniature SOC built from scratch on Hyper-V and migrated to KVM/libvirt on Fedora: Windows (Security log + Sysmon) and Linux telemetry flowing into a Wazuh SIEM, custom detection rules, hunting queries, and every case closed with an incident report.
+A miniature SOC built from scratch on Hyper-V and now running on KVM/libvirt on Fedora: Windows (Security log + Sysmon) and Linux telemetry flowing into a Wazuh 5.0 SIEM, custom detection rules, hunting queries, and every case closed with an incident report.
 
 [Português](README.md) | [English](README.en.md)
 
@@ -23,11 +23,11 @@ Three VMs on an isolated internal network, **with no internet route** during the
 
 ```mermaid
 flowchart LR
-    host["Windows 11 Pro host<br/>Hyper-V · 10.10.10.1<br/>(dashboard access)"]
-    sw["Internal switch LAB-SOC<br/>10.10.10.0/24 · no NAT"]
-    wz["WAZUH-SRV · 10.10.10.10<br/>Wazuh 4.14.11 all-in-one"]
-    win["WIN-LAB01 · 10.10.10.20<br/>Windows 11 Enterprise<br/>Sysmon + Wazuh agent"]
-    lnx["LNX-LAB01 · 10.10.10.30<br/>Ubuntu Server 24.04<br/>OpenSSH + Wazuh agent"]
+    host["Fedora 45 host<br/>KVM/libvirt · 10.10.10.1<br/>(dashboard access)"]
+    sw["Isolated libvirt network lab-soc<br/>10.10.10.0/24 · no NAT"]
+    wz["WAZUH5-SRV · 10.10.10.10<br/>Wazuh 5.0 all-in-one"]
+    win["WIN-LAB01 · 10.10.10.20<br/>Windows 11 Enterprise<br/>Sysmon + Wazuh agent 5.0.0"]
+    lnx["LNX-LAB01 · 10.10.10.30<br/>Ubuntu Server 24.04<br/>OpenSSH + Wazuh agent 5.0.0"]
     host --- sw
     sw --- wz
     sw --- win
@@ -38,7 +38,11 @@ flowchart LR
 
 Versions, sizing, isolation and log collection: [docs/architecture.md](docs/architecture.md).
 
-> **Migration complete (v2, validated on 2026-12-17):** the lab was rebuilt with the same topology on **Fedora 45 + KVM/libvirt**, with the isolated network defined as code ([lab/kvm/lab-soc.xml](lab/kvm/lab-soc.xml)). Plan and log (in Portuguese): [docs/migracao-kvm.md](docs/migracao-kvm.md). Cases 001 and 002 were executed on v1 (Hyper-V).
+> **Lab history:**
+> - **2026-12-17 — Hyper-V → KVM/libvirt (v2):** the lab was rebuilt with the same topology on **Fedora 45 + KVM/libvirt**, with the isolated network defined as code ([lab/kvm/lab-soc.xml](lab/kvm/lab-soc.xml)). Plan and log (in Portuguese): [docs/migracao-kvm.md](docs/migracao-kvm.md).
+> - **2026-12-18 — Wazuh 4.14.11 → 5.0:** new server (WAZUH5-SRV) on the same IP, data moved with `wazuh-migrate.sh`, agents upgraded to 5.0.0. Log and open items (in Portuguese): [docs/migracao-wazuh-5.md](docs/migracao-wazuh-5.md). The NAT adapter used to install WAZUH5-SRV is still to be removed.
+>
+> Cases 001 and 002 were executed on v1 (Hyper-V, Wazuh 4.14.11).
 
 ## Cases
 
@@ -58,10 +62,12 @@ Full plan in the [ROADMAP](ROADMAP.md).
 
 | Rule | Level | Detects | ATT&CK | Validated |
 | --- | --- | --- | --- | --- |
-| [100100](detections/wazuh/local_rules.xml) | 10 | `net.exe`/`net1.exe` adding an account to local Administrators (English and pt-BR group names) | T1098 | 2026-11-30, case 001 |
-| [100101](detections/wazuh/local_rules.xml) | 7 | `net.exe`/`net1.exe` creating a local account | T1136.001 | 2026-11-30, case 001 |
-| [100200](detections/wazuh/local_rules.xml) | 10 | PowerShell started with `-EncodedCommand` (and abbreviations) + Base64 | T1059.001, T1027 | **Did not fire** in case 002 (default rule 92057 took the event); to validate with a non-PowerShell parent |
+| [100100](detections/wazuh/local_rules.xml) | 10 | `net.exe`/`net1.exe` adding an account to local Administrators (English and pt-BR group names) | T1098 | 2026-11-30, case 001; repeated 2026-12-17 (v2) |
+| [100101](detections/wazuh/local_rules.xml) | 7 | `net.exe`/`net1.exe` creating a local account | T1136.001 | 2026-11-30, case 001; repeated 2026-12-17 (v2) |
+| [100200](detections/wazuh/local_rules.xml) | 10 | PowerShell started with `-EncodedCommand` (and abbreviations) + Base64 | T1059.001, T1027 | Did not fire in case 002 (default rule 92057 took the event); fired on 2026-12-17 (v2) with `cmd.exe` as the parent |
 | [100201](detections/wazuh/local_rules.xml) | 8 | Script block (4104) with `FromBase64String` or `Invoke-Expression`/`IEX` | T1059.001, T1027 | 2026-12-05, case 002 |
+
+The rules above are in Wazuh 4.x XML format and were validated on 4.14.11. In the move to 5.0, 100100, 100101 and 100200 were not carried over because 5.0 ships equivalent default rules; 100201 is still to be rewritten in the 5.0 format. Details (in Portuguese): [docs/migracao-wazuh-5.md](docs/migracao-wazuh-5.md#5-regras-próprias).
 
 Catalog, design notes and tuning results: [detections/README.md](detections/README.md).
 
